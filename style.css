@@ -150,6 +150,23 @@ body{font-size:17px}.bar{font-size:16px;gap:22px;top:14px}.bar .me{font-size:20p
 }
 @media(min-width:900px) and (max-width:1180px){.p7 .go{flex-wrap:wrap}}
 
+/* ---------- a phone on its side ---------- */
+@media(max-height:500px) and (min-aspect-ratio:14/10){
+.tag{top:12px;width:17em;font-size:15px}.bar{top:6px;font-size:15px}.bar .me{font-size:18px}
+.js .in{display:block;top:52px;bottom:0;inset-inline:calc(var(--sw)*7 + 18px)}
+.js .work .cap{position:absolute;display:block;left:0;right:auto;top:0;bottom:auto;width:49%}
+.cap h2{font-size:clamp(28px,10svh,42px)}.cap p:not(.go){font-size:14px;line-height:1.36}.p4 .cap p:first-child{margin-top:0}
+.work .go{margin-top:12px;gap:12px;flex-wrap:nowrap}.work .b{min-height:42px;padding:0 16px;font-size:15px;border-radius:13px}.inside{font-size:12.5px;line-height:1.3}
+.js .work .viz:not(.beats){position:absolute;left:auto;right:0;top:0;margin:0;width:47%;height:calc(100svh - 66px)}
+.talk{font-size:12px;gap:5px;line-height:1.3}.talk p{padding:5px 11px 6px;border-radius:14px;max-width:97%}.talk b{margin:0}
+.tool{font-size:17px}.held{font-size:15px}
+.ph.ph{width:min(19vw,40svh);padding:5px;border-radius:5svh}.ph.ph img{border-radius:4.2svh}.ph.a{left:4%;top:9svh}.ph.z{left:50%;right:auto;top:1svh}
+.leaf{width:min(21vw,48svh);padding:3svh;font-size:12.5px;line-height:1.28}.leaf.old{left:6%;top:0}.leaf.new{right:0;bottom:2svh}
+.js .work .weave{height:64svh}.mode{font-size:15px}.weave canvas{height:calc(100% - 30px)}
+.beats p{font-size:15px}.js .beats{position:absolute;inset:0;margin:0}.js .beats p{position:absolute;top:calc(64svh - 52px)}.js .p8 .cap{width:80%}.js .p3 .cap{width:62%}.flock{-webkit-mask:linear-gradient(90deg,#0000 50%,#000 62%);mask:linear-gradient(90deg,#0000 50%,#000 62%)}.beats .l{left:0}.beats .r{left:auto;right:0}.ecg{top:72svh;height:24svh}
+.js .end h2{top:15svh;font-size:min(8vw,17svh);text-align:center}.js .end .go{top:calc(15svh + min(8vw,17svh)*2.25);justify-content:center;font-size:17px}
+}
+
 /* ---------- no script: one plain page, top to bottom ---------- */
 html:not(.js) .work .in{display:grid;gap:30px;justify-items:start}html:not(.js) .work .in>*{position:static;width:auto;height:auto;margin:0}
 html:not(.js) .weave,html:not(.js) .ecg{display:none}

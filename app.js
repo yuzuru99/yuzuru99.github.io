@@ -60,7 +60,7 @@ function render(v) {
 }
 
 /* ---------- moving through it ---------- */
-let wantFocus = null, pS = 0, jumpFrom = null, jumpT = 0, settled = false, intro = calm ? 1 : 0;
+let wantFocus = null, pS = 0, goal = 0, jumpFrom = null, jumpT = 0, settled = false, intro = calm ? 1 : 0;
 const target = () => clamp((scrollY - root.offsetTop) / U, 0, LEN);
 const goTo = (p) => { jumpFrom = lastV; jumpT = 0; scrollTo({ top: root.offsetTop + p * U, behavior: 'instant' }); pS = target(); if (calm) paint(); };
 const rest = (id) => id === 'top' ? 0 : id === 'work' ? 3.45 : id === 'contact' ? LEN : (() => { const i = works.findIndex((w) => w.id === id); return i < 0 ? null : S0 + i * STEP + .78; })();
@@ -177,18 +177,20 @@ function measure() { W = view.clientWidth; H = $('.back').clientHeight; U = view
   works.forEach((el, i) => { const n = el.lastElementChild; n.style.transform = 'none'; quiet[i] = box($$('.cap p, .cap h2', el)); }); const st = say.style.transform; quiet.say = box([$('.say p')]); say.style.transform = st; }
 measure();
 function paint() { const now = performance.now(); let v = at(pS); if (calm) jumpFrom = null; render(v); settleFocus(); if (sky) sky.draw(now); v.o.forEach((o, i) => { if (o > .1 && run[i]) run[i](now, .016, true); }); }
-addEventListener('resize', () => { measure(); if (calm) paint(); });
+// a resized window or a turned phone keeps its place: checked before every frame, so no size is ever read too early
+const stale = () => view.clientWidth !== W || view.clientHeight !== U || $('.back').clientHeight !== H;
+function refit() { if (!stale()) return false; const u = U; measure(); if (sky) sky.size(); if (U !== u) scrollTo({ top: root.offsetTop + goal * U, behavior: 'instant' }); return true; }
 await Promise.race([Promise.all(['600 80px "Funnel Display"', '700 80px "Funnel Display"', '600 16px "Funnel Sans"'].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
 try { sky = await Sky($('.back'), $('.front'), { wide: ['YUZURU'], tall: ['YU', 'ZU', 'RU'], font: 'Funnel Display', weight: 700 }); } catch (e) { console.warn(e); }
 function plain() { document.documentElement.classList.add('nogl'); links.forEach((a, i) => { const p = Sky.P[OWN[i]], c = (k) => Sky.css(p[k]); a.style.background = `linear-gradient(${c('top')},${c('mid')} 60%,${c('hor')} 88%,${c('key')})`; }); view.style.background = `linear-gradient(${['top', 'mid', 'hor'].map((k) => Sky.css(Sky.P.dusk[k])).join()})`; }
 if (!sky) { plain(); intro = 1; } else { $('.back').addEventListener('webglcontextlost', () => { sky = null; plain(); }); if (!calm) $$('.back,.front').forEach((c) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1500, easing: 'ease-out' })); }
 { const p = rest(location.hash.slice(1)); if (p) { scrollTo({ top: root.offsetTop + p * U, behavior: 'instant' }); intro = 1; } } pS = target(); if (pS > .1) intro = 1;
 const snap = (p) => REST.reduce((a, b) => Math.abs(b - p) < Math.abs(a - p) ? b : a, 0);
-if (calm) { const go = () => { const s = snap(target()); if (s !== pS || !lastV) { pS = s; paint(); } }; addEventListener('scroll', go, { passive: true }); pS = -1; go(); settled = true; return; }
+if (calm) { new ResizeObserver(() => { if (refit()) paint(); }).observe(view); addEventListener('resize', () => { if (refit()) paint(); }); const go = () => { if (refit()) return paint(); const s = snap(target()); goal = s; if (s !== pS || !lastV) { pS = s; paint(); } }; addEventListener('scroll', go, { passive: true }); pS = -1; go(); settled = true; return; }
 let last = performance.now(), slow = 0; const hq = /[?&]hq/.test(location.search); window.__sky = { get p() { return pS; }, goTo, strike };
 requestAnimationFrame(function loop(now) {
   const real = now - last, dt = Math.min(.05, real / 1000); last = now; if (!hq && sky && real < 400) { slow = real > 38 ? slow + 1 : Math.max(0, slow - .5); if (slow > 40) { slow = 0; if (!sky.slower()) slow = -1e9; } }
-  pS += (target() - pS) * (1 - Math.exp(-dt * 8.5)); if (Math.abs(target() - pS) < .0004) pS = target(); intro = Math.min(1, intro + dt / 2.6); hov.forEach((h, i) => { hov[i] += (hovT[i] - h) * (1 - Math.exp(-dt * 11)); });
+  refit(); goal = target(); pS += (goal - pS) * (1 - Math.exp(-dt * 8.5)); if (Math.abs(target() - pS) < .0004) pS = target(); intro = Math.min(1, intro + dt / 2.6); hov.forEach((h, i) => { hov[i] += (hovT[i] - h) * (1 - Math.exp(-dt * 11)); });
   let v = at(pS); if (jumpFrom) { jumpT += dt / .95; if (jumpT >= 1) jumpFrom = null; else v = blend(jumpFrom, v, inout(0, 1, jumpT)); }
   if (intro < 1) { const e = 1 - Math.pow(1 - intro, 4); v.ny += (1 - e) * (tall ? .7 : .46); v.hero *= smooth(.62, 1, intro); }
   render(v); settleFocus(); if (sky) sky.draw(now); drawBolt(now); v.o.forEach((o, i) => { if (o > .02 && v.off < .99 && run[i]) run[i](now, dt); });
